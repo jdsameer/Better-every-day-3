@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#101512">
+<title>Better Every Day</title>
+<style>
+:root{--bg:#101512;--panel:#19211c;--panel2:#202a23;--line:#303d34;--text:#f2f5ef;--muted:#9eaca1;--green:#a8d5ad;--green2:#6f9e7b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0%,#26382b 0%,var(--bg) 48%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:24px 18px 36px}
+.wrap{max-width:560px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 24px}.brand{font-size:11px;letter-spacing:2.4px;color:var(--green);font-weight:800}.date{font-size:12px;color:var(--muted)}
+.eyebrow{color:var(--green);font-size:11px;letter-spacing:2px;font-weight:800;margin:0 0 10px}.hero h1{font-family:Georgia,serif;font-weight:500;line-height:1.02;font-size:43px;letter-spacing:-1.6px;margin:0 0 10px}.hero p{color:var(--muted);font-size:14px;margin:0 0 23px}
+.card{background:linear-gradient(145deg,#202b23,#18201b);border:1px solid var(--line);border-radius:22px;padding:19px;margin:16px 0;box-shadow:0 12px 35px #0002}
+.progress-head{display:flex;justify-content:space-between;align-items:center}.label{font-size:13px;color:#dce5dc;font-weight:650}.percent{font:30px Georgia,serif;color:var(--green)}.track{height:8px;background:#344138;border-radius:20px;overflow:hidden;margin:13px 0 9px}.fill{height:100%;width:0;background:linear-gradient(90deg,#6e9c79,#b6dfb9);border-radius:20px;transition:width .25s}.sub{font-size:11px;color:var(--muted)}
+.section{display:flex;justify-content:space-between;align-items:center;margin:25px 3px 12px}.section h2{font-size:15px;margin:0;font-weight:700}.count{font-size:11px;color:var(--green);background:#26382b;padding:6px 10px;border-radius:30px}
+.habit{display:flex;align-items:center;gap:13px;background:#18201b;border:1px solid var(--line);border-radius:15px;padding:14px;margin:9px 0;min-height:58px;cursor:pointer;transition:.15s}.habit.done{background:#1d2a21;border-color:#547b5d}.check{width:23px;height:23px;border:1.5px solid #718176;border-radius:8px;display:grid;place-items:center;flex:none;color:#132017;font-weight:900}.done .check{background:var(--green);border-color:var(--green)}.habit span.name{font-size:13px;font-weight:550;flex:1}.done span.name{color:#aab9ad;text-decoration:line-through}.hint{font-size:10px;color:var(--muted)}
+textarea{width:100%;min-height:92px;background:#121914;border:1px solid var(--line);border-radius:14px;padding:13px;color:var(--text);font:13px system-ui;resize:vertical;outline:none}textarea:focus{border-color:var(--green2)}
+.actions{display:flex;gap:10px;margin-top:13px}.btn{border:0;border-radius:13px;padding:13px 15px;font-weight:700;font-size:12px;cursor:pointer}.primary{background:var(--green);color:#142018;flex:1}.secondary{background:#28332b;color:#d8e2d8;border:1px solid var(--line)}
+.quote{text-align:center;padding:24px 12px 10px;color:var(--muted);font:italic 17px Georgia,serif;line-height:1.5}.quote b{display:block;font:800 9px system-ui;letter-spacing:2px;color:var(--green);margin-top:10px}
+.foot{text-align:center;color:#637168;font-size:10px;margin:24px 0 4px}
+</style></head>
+<body><main class="wrap">
+<div class="top"><div class="brand">✦ BETTER EVERY DAY</div><div class="date" id="date"></div></div>
+<header class="hero"><div class="eyebrow">YOUR DAILY RESET</div><h1>Become<br>1% better.</h1><p>Small habits. Extraordinary progress. Show up for yourself today.</p></header>
+<section class="card">
+<div class="progress-head"><div class="label">Today's progress</div><div class="percent" id="percent">0%</div></div>
+<div class="track"><div class="fill" id="fill"></div></div>
+<div class="progress-head"><div class="sub" id="completed">0 of 9 habits completed</div><div class="sub" id="remaining">9 to go</div></div>
+</section>
+<div class="section"><h2>Your daily habits</h2><div class="count" id="count">0 / 9 DONE</div></div>
+<div id="habits"></div>
+<div class="section"><h2>Daily reflection</h2><div class="hint">A moment for yourself</div></div>
+<textarea id="reflection" placeholder="What went well today? What would you like to improve tomorrow?"></textarea>
+<div class="actions"><button class="btn primary" id="save">Save today's progress</button><button class="btn secondary" id="reset">Reset</button></div>
+<div class="quote">“You do not rise to the level of your goals. You fall to the level of your systems.”<b>KEEP SHOWING UP</b></div>
+<div class="foot">YOUR JOURNEY • ONE DAY AT A TIME</div>
+</main>
+<script>
+const habits=[
+["Drink 3 litres of water","Stay hydrated throughout the day"],
+["Complete 10,000 steps","Get some movement and fresh air"],
+["Workout","Build strength with consistency"],
+["Meditate for 10 minutes","Pause, breathe and reset"],
+["Reduce screen time","Make room for what matters"],
+["Vocal and voice exercises","Practice speaking with clarity"],
+["Eat balanced meals / 2,500 kcal goal","Fuel your day with nourishing meals"],
+["Mental health","Check in with yourself and make space to recharge"],
+["Journal and read","Reflect, learn and grow"]
+];
+const todayKey=()=>new Date().toLocaleDateString('en-CA');
+let data={date:todayKey(),done:[],reflection:""};
+try{const old=JSON.parse(localStorage.getItem("bed-data")||"null");if(old&&old.date===todayKey())data=old;}catch(e){}
+document.getElementById("date").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+function persist(){localStorage.setItem("bed-data",JSON.stringify(data));render();}
+function render(){
+const host=document.getElementById("habits");host.innerHTML="";
+habits.forEach((h,i)=>{const el=document.createElement("div");el.className="habit"+(data.done.includes(i)?" done":"");el.innerHTML=`<div class="check">${data.done.includes(i)?"✓":""}</div><span class="name"></span><span class="hint">${data.done.includes(i)?"DONE":"TAP"}</span>`;el.querySelector(".name").textContent=h[0];el.title=h[1];el.onclick=()=>{data.done=data.done.includes(i)?data.done.filter(x=>x!==i):[...data.done,i];persist();};host.appendChild(el);});
+const n=data.done.length,p=Math.round(n/9*100);document.getElementById("percent").textContent=p+"%";document.getElementById("fill").style.width=p+"%";document.getElementById("completed").textContent=n+" of 9 habits completed";document.getElementById("remaining").textContent=(9-n)+" to go";document.getElementById("count").textContent=n+" / 9 DONE";
+}
+const reflection=document.getElementById("reflection");reflection.value=data.reflection;reflection.addEventListener("input",()=>{data.reflection=reflection.value;localStorage.setItem("bed-data",JSON.stringify(data));});
+document.getElementById("save").onclick=()=>{data.reflection=reflection.value;persist();const b=document.getElementById("save");b.textContent="Saved ✓";setTimeout(()=>b.textContent="Save today's progress",1300);};
+document.getElementById("reset").onclick=()=>{if(confirm("Reset today's checklist and reflection?")){data={date:todayKey(),done:[],reflection:""};reflection.value="";persist();}};
+render();
+</script></body></html>
